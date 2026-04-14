@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Me desculpa?</title>
+    <style>
+        :root {
+            --primary-color: #ff4d6d;
+            --secondary-color: #ff85a1;
+            --bg-gradient: linear-gradient(135deg, #ffe5ec 0%, #ffc2d1 100%);
+            --text-color: #4a0e0e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            text-align: center;
+            padding: 20px;
+        }
+
+        #app-container {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 40px 20px;
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(255, 77, 109, 0.2);
+            max-width: 400px;
+            width: 100%;
+            border: 2px solid white;
+            position: relative;
+            z-index: 10;
+        }
+
+        h1 {
+            color: var(--text-color);
+            margin-bottom: 25px;
+            font-size: 1.8rem;
+            line-height: 1.3;
+        }
+
+        .heart-icon {
+            font-size: 50px;
+            margin-bottom: 20px;
+            display: block;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .buttons-container {
+            display: flex;
+            flex-direction: column; /* Coluna no mobile para evitar cliques acidentais */
+            gap: 20px; /* Mais espaço entre os botões */
+            justify-content: center;
+            align-items: center;
+            margin-top: 30px;
+            min-height: 150px;
+        }
+
+        @media (min-width: 600px) {
+            .buttons-container {
+                flex-direction: row;
+                gap: 40px;
+            }
+        }
+
+        button {
+            padding: 15px 35px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            outline: none;
+            width: 160px; /* Tamanho fixo para consistência */
+        }
+
+        #btn-sim {
+            background-color: var(--primary-color);
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 77, 109, 0.4);
+            z-index: 11;
+        }
+
+        #btn-sim:active {
+            transform: scale(0.95);
+        }
+
+        #btn-nao {
+            background-color: #fff;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 12;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        #sucesso {
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .mensagem-amor {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            font-weight: bold;
+            line-height: 1.4;
+        }
+
+        /* Coraçõezinhos flutuantes ao fundo */
+        .bg-heart {
+            position: absolute;
+            color: rgba(255, 77, 109, 0.2);
+            font-size: 24px;
+            pointer-events: none;
+            z-index: 1;
+            animation: float 5s linear infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        <div id="pergunta">
+            <span class="heart-icon">💖</span>
+            <h1>Fiquei muito triste com a nossa briga... <br> Me desculpa?</h1>
+            
+            <div class="buttons-container">
+                <button id="btn-sim" onclick="aceitar()">Sim</button>
+                <button id="btn-nao" onmouseover="fugir(this)" ontouchstart="fugir(this)">Não</button>
+            </div>
+        </div>
+
+        <div id="sucesso" class="hidden">
+            <span class="heart-icon">🥰</span>
+            <p class="mensagem-amor">Ufa! Eu te amo demais! ❤️</p>
+            <p style="margin-top: 15px; color: #666; font-size: 0.9rem;">Prometo que vou me esforçar para sermos cada vez melhores um para o outro.</p>
+            <button id="btn-sim" style="margin-top: 30px; width: auto;" onclick="window.location.reload()">Te amo!</button>
+        </div>
+    </div>
+
+    <script>
+        // Função melhorada para o botão fugir
+        function fugir(btn) {
+            const margin = 30; // Margem de segurança das bordas
+            
+            // Dimensões da janela disponível
+            const windowWidth = window.innerWidth;
+            const windowHeight = window.innerHeight;
+
+            // Largura e altura do botão
+            const btnWidth = btn.offsetWidth;
+            const btnHeight = btn.offsetHeight;
+
+            // Garante que o botão use posicionamento fixo para mover na tela toda
+            btn.style.position = 'fixed';
+
+            // Calcula limites máximos para o botão não sair da tela
+            const maxX = windowWidth - btnWidth - margin;
+            const maxY = windowHeight - btnHeight - margin;
+
+            // Gera novas coordenadas garantindo que fiquem dentro da visão
+            let newX = Math.random() * (maxX - margin) + margin;
+            let newY = Math.random() * (maxY - margin) + margin;
+
+            // Aplica as novas coordenadas
+            btn.style.left = `${newX}px`;
+            btn.style.top = `${newY}px`;
+            btn.style.right = 'auto'; // Limpa o right original do CSS
+            btn.style.bottom = 'auto';
+        }
+
+        // Função para quando ela clicar em sim
+        function aceitar() {
+            document.getElementById('pergunta').classList.add('hidden');
+            document.getElementById('sucesso').classList.remove('hidden');
+            
+            // Efeito de chuva de corações
+            for(let i=0; i<50; i++) {
+                setTimeout(criarCoracao, i * 100);
+            }
+        }
+
+        // Decoração de fundo
+        function criarCoracao() {
+            const heart = document.createElement('div');
+            heart.classList.add('bg-heart');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = (Math.random() * 3 + 2) + 's';
+            heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+            document.body.appendChild(heart);
+            
+            setTimeout(() => {
+                heart.remove();
+            }, 5000);
+        }
+
+        // Criar alguns corações no início de forma contínua
+        setInterval(criarCoracao, 1000);
+    </script>
+</body>
+</html>
